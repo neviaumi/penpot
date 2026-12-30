@@ -11,7 +11,7 @@ and a consistent Spec-Driven Development (`mwos`) layout across every project in
 ### II. Shared Infrastructure Helpers Reuse
 Applications and automation workflows MUST reuse the development workspace's dedicated
 infrastructure helper projects in `/home/david/my-apps` rather than provisioning duplicate local
-proxies, browser binaries, cloud stacks, local LLM servers, databases/job queues, file storage servers, or agent plugins:
+proxies, browser binaries, cloud stacks, local LLM servers, databases/job queues, file storage servers, design/mock-up tools, or agent plugins:
 - **Local Reverse Proxy (`/home/david/my-apps/reverse-proxy`)**: Traefik MUST be used as the
   local reverse proxy gateway on the shared `proxy-network` Docker bridge for exposing local
   HTTPS services (`*.home.handy-david.dev`).
@@ -38,6 +38,11 @@ proxies, browser binaries, cloud stacks, local LLM servers, databases/job queues
   (`https://storage.home.handy-david.dev` via Traefik or `http://storage-api:8000` on
   `proxy-network`, supporting atomic `PUT /{relative_path}`, inline `GET`/`HEAD`, and
   `GET /search`) rather than ad-hoc host directories or duplicate storage servers.
+- **Shared Design & Mock-up Tool (`/home/david/my-apps/penpot`)**: UI/UX wireframes,
+  design systems, and interactive mock-ups MUST use the shared self-hosted Penpot
+  instance (`https://penpot.home.handy-david.dev`) as the default mock-up tool,
+  managed programmatically via the Antigravity `penpot` MCP plugin rather than ad-hoc
+  static mock-up files or duplicate design tool instances.
 - **Antigravity Plugins (`/home/david/my-apps/antigravity-plugins`)**: Shared agent skills,
   workspace rules, and Git/SDD workflows MUST be maintained in `antigravity-plugins` and
   linked into `~/.gemini/config/plugins/`.
@@ -101,7 +106,7 @@ When generating tasks (`speckit.mwos.task` / `/speckit-tasks`) and implementing 
 
 ## Shared Infrastructure & Workspace Registry
 
-The development workspace `/home/david/my-apps` provides seven foundational shared infrastructure
+The development workspace `/home/david/my-apps` provides eight foundational shared infrastructure
 projects that all individual projects integrate with:
 
 - **Traefik Reverse Proxy (`/home/david/my-apps/reverse-proxy`)**: Homelab reverse proxy gateway
@@ -132,16 +137,22 @@ projects that all individual projects integrate with:
   atomic `PUT /{relative_path}` ingestion, inline `GET`/`HEAD` blob retrieval (MIME detection,
   byte ranges, CORS), prefix-based `GET /search`, Swagger/OpenAPI docs at `/docs`, and optional
   `rclone` Google Drive synchronization (`./scripts/sync-gdrive.sh`).
+- **Shared Design & Mock-up Tool (`/home/david/my-apps/penpot`)**: Self-hosted Penpot
+  design and prototyping server exposed over HTTPS via Traefik at
+  `https://penpot.home.handy-david.dev` (single-user homelab mode with SMTP and public
+  registration disabled), serving as the workspace's default UI/UX mock-up tool and
+  connected to Antigravity through the `penpot` MCP plugin (authenticated via the
+  `penpot-mcp-user-token` secret in GCP Secret Manager).
 - **Antigravity Plugins (`/home/david/my-apps/antigravity-plugins`)**: Central repository for
-  custom Antigravity plugins (`bootstrap`, `git-ops`) providing workspace rules
+  custom Antigravity plugins (`bootstrap`, `git-ops`, `penpot`) providing workspace rules
   (`coding-guidelines`), lifecycle hooks (`check-dev-workspace`), and operational skills.
 
 ## Development Workflow & Quality Gates
 
 - **Cross-Component Discovery**: Before designing a new feature, agents MUST inspect this
-  project's local `specs/` directory as well as the seven shared infrastructure projects in
+  project's local `specs/` directory as well as the eight shared infrastructure projects in
   `/home/david/my-apps` to leverage existing routing, browser automation, cloud resources, local AI
-  inference, database/job queuing, file storage, and agent plugins.
+  inference, database/job queuing, file storage, UI/UX mock-ups (Penpot), and agent plugins.
 - **Component-Level Agent Guidance**: Each project and sub-component maintains an `Agents.md`
   file defining service-specific architecture, environment setup, and `scripts/` entrypoints.
   Project-level linter and formatter configurations always take precedence over general coding
@@ -165,4 +176,4 @@ and incrementing the semantic version:
 All specifications, implementation plans, atomic tasks, and pull requests MUST verify compliance
 with these principles and consult `Agents.md` files for runtime guidance.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-28
+**Version**: 1.1.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-30
