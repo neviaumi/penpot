@@ -1,1 +1,4 @@
 .env
+
+# Symlinks into gitignored .specify/extensions/mwos/
+/.agents/skills/speckit-mwos-*
